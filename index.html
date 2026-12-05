@@ -52,6 +52,7 @@
   .current .side{text-align:left}
   .current .side .v{font-size:26px; font-weight:700}
   .current .side .v span{font-size:13px; font-weight:500; color:#9FAAD0}
+  .current .side .est{font-size:12px; color:#9FAAD0; margin-top:6px}
 
   .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px}
   .stat{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px}
@@ -107,7 +108,7 @@
 /* ═════════ إعدادات ═════════ */
 const TOPIC = 'yn-dawr-ep8-7f4a21';       // القناة اللي الدور بيتكتب فيها
 const HUB   = 'https://ntfy.sh';          // السيرفر
-const MIN_PER_PATIENT = 3;                // متوسط وقت المريض بالدقايق
+const MIN_PER_PATIENT = 6;                // متوسط وقت المريض بالدقايق
 
 /* ═════════ أدوات ═════════ */
 const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
@@ -332,6 +333,7 @@ function renderPatient(){
       <div class="side">
         <p class="label" style="margin:0 0 4px">قدامك</p>
         <div class="v">${ar(aheadShown)} <span>${aheadShown === 1 ? 'شخص' : 'أشخاص'}</span></div>
+        ${aheadShown > 0 ? `<div class="est">بعد ${ar(aheadShown * MIN_PER_PATIENT)} دقيقة تقريبًا</div>` : ''}
       </div>
     </div>
   </div>
@@ -380,7 +382,7 @@ function renderDoctor(){
 
   <div class="stats">
     <div class="stat"><div class="v">${ar(list.length)}</div><div class="k">في الانتظار</div></div>
-    <div class="stat"><div class="v">${ar(s.served.length)}</div><div class="k">خلصوا النهارده</div></div>
+    <div class="stat"><div class="v">${s.served.length ? ar(s.served.length) : '<span style="font-size:14px;font-weight:600;color:#6B7699">لسه مفيش حد خلص</span>'}</div><div class="k">خلصوا النهارده</div></div>
   </div>
 
   <div class="card">
