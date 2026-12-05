@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101B3B">
+<title>دور العيادة — يلا نكود</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#101B3B; --orange:#EE6210; --orange-soft:#FFF1E7;
+    --ink:#101B3B; --muted:#6B7699; --line:#E7EAF3; --bg:#F5F6FA; --card:#fff;
+    --ok:#12A45B; --radius:22px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    font-family:'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background:var(--bg); color:var(--ink); min-height:100dvh;
+    padding:calc(14px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom));
+    display:flex; justify-content:center;
+  }
+  .app{width:100%; max-width:430px; display:flex; flex-direction:column; gap:12px}
+
+  .brand{display:flex; align-items:center; gap:10px; padding:2px 4px 4px}
+  .logo{width:38px; height:38px; border-radius:50%; background:var(--orange); color:#fff;
+    display:grid; place-items:center; font-weight:700; font-size:15px; letter-spacing:.5px; flex:0 0 auto}
+  .brand .txt{display:flex; flex-direction:column; line-height:1.15}
+  .brand .clinic{font-weight:700; font-size:16px}
+  .brand .sub{color:var(--muted); font-size:12px}
+  .live{margin-inline-start:auto; display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted)}
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--ok); box-shadow:0 0 0 0 rgba(18,164,91,.45); animation:pulse 2s infinite}
+  .dot.off{background:#C6CBDA; animation:none}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(18,164,91,.45)}70%{box-shadow:0 0 0 8px rgba(18,164,91,0)}100%{box-shadow:0 0 0 0 rgba(18,164,91,0)}}
+
+  .card{background:var(--card); border-radius:var(--radius); padding:18px; border:1px solid var(--line)}
+  .card.dark{background:var(--navy); border-color:var(--navy); color:#fff}
+  .label{font-size:13px; color:var(--muted); margin:0 0 6px}
+  .card.dark .label{color:#9FAAD0}
+
+  .ticket{display:flex; align-items:center; gap:14px}
+  .ticket .num{font-size:76px; font-weight:700; line-height:.9; letter-spacing:-1px}
+  .ticket .side{display:flex; flex-direction:column; gap:6px}
+  .pill{display:inline-flex; align-items:center; gap:6px; background:var(--orange-soft); color:#B74A0A;
+    font-size:12px; font-weight:600; padding:5px 10px; border-radius:999px; width:fit-content}
+  .pill.grey{background:#EEF1F8; color:var(--muted)}
+
+  .current{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .current .num{font-size:56px; font-weight:700; line-height:1}
+  .current .side{text-align:left}
+  .current .side .v{font-size:26px; font-weight:700}
+  .current .side .v span{font-size:13px; font-weight:500; color:#9FAAD0}
+
+  .stats{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:14px}
+  .stat .v{font-size:26px; font-weight:700; line-height:1.1}
+  .stat .k{font-size:12px; color:var(--muted); margin-top:2px}
+  .stat .v span{font-size:13px; font-weight:500; color:var(--muted)}
+
+  .btn{appearance:none; border:0; width:100%; border-radius:16px; padding:17px 18px;
+    font-family:inherit; font-size:17px; font-weight:600; cursor:pointer; transition:transform .08s ease, opacity .2s}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--orange); color:#fff; box-shadow:0 8px 22px rgba(238,98,16,.25)}
+  .btn.ghost{background:#fff; color:var(--navy); border:1.5px solid var(--line)}
+  .btn.navy{background:var(--navy); color:#fff}
+  .btn:disabled{opacity:.5; cursor:default; box-shadow:none}
+  .btn.small{font-size:14px; padding:12px 14px; border-radius:13px}
+
+  .queue{margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:8px}
+  .queue li{min-width:46px; text-align:center; background:#F4F6FB; border:1px solid var(--line);
+    color:var(--navy); font-weight:600; padding:9px 10px; border-radius:12px}
+  .queue li.next{background:var(--orange-soft); border-color:#F7C9A8; color:#B74A0A}
+  .empty{color:var(--muted); font-size:14px; margin:0}
+
+  .row{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .row .label{margin:0}
+  .hint{font-size:12.5px; color:var(--muted); line-height:1.7; margin:0}
+
+  footer{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:2px 4px 0}
+  footer a{color:var(--muted); font-size:12px; text-decoration:none; border-bottom:1px dashed #C9CFE0; padding-bottom:1px}
+  footer .mark{font-size:12px; color:#A6AEC4}
+
+  .toast{position:fixed; inset-inline:0; bottom:calc(18px + env(safe-area-inset-bottom)); display:flex; justify-content:center;
+    pointer-events:none; opacity:0; transition:opacity .25s}
+  .toast.show{opacity:1}
+  .toast span{background:var(--navy); color:#fff; font-size:14px; padding:11px 18px; border-radius:999px; box-shadow:0 10px 30px rgba(16,27,59,.25)}
+
+  .doctor .big{font-size:96px; font-weight:700; line-height:.9; text-align:center; margin:6px 0 2px}
+  .doctor .cap{text-align:center; color:#9FAAD0; font-size:13px; margin:0}
+  .actions{display:grid; gap:10px}
+  .actions .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+
+  @media (max-width:360px){
+    .ticket .num{font-size:64px}
+    .current .num{font-size:48px}
+    .doctor .big{font-size:80px}
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div class="toast" id="toast"><span id="toastText"></span></div>
+
+<script>
+/* ═════════ إعدادات ═════════ */
+const TOPIC = 'yn-dawr-ep8-7f4a21';       // القناة اللي الدور بيتكتب فيها
+const HUB   = 'https://ntfy.sh';          // السيرفر
+const MIN_PER_PATIENT = 3;                // متوسط وقت المريض بالدقايق
+
+/* ═════════ أدوات ═════════ */
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+const ar = n => String(n).replace(/\d/g, d => AR[+d]);
+const $ = id => document.getElementById(id);
+const isDoctor = new URLSearchParams(location.search).get('role') === 'doctor' || location.hash === '#doctor';
+const MY_KEY = 'dawr.myNumber';
+
+let events = [];          // كل الأحداث اللي وصلت بالترتيب
+let seen = new Set();     // عشان ميتكررش نفس الحدث
+let state = emptyState();
+let myNumber = Number(localStorage.getItem(MY_KEY)) || null;
+let connected = false;
+
+function emptyState(){
+  return { current:0, issued:0, waiting:[], served:[], skipped:[] };
+}
+
+/* ═════════ تقليل الأحداث لحالة واحدة ═════════ */
+function reduce(list){
+  const s = emptyState();
+  for(const e of list){
+    switch(e.t){
+      case 'set':
+        if(typeof e.n === 'number' && e.n >= 0){
+          s.current = e.n;
+          s.issued = Math.max(s.issued, e.n);
+        }
+        break;
+      case 'take':
+        s.issued += 1;
+        s.waiting.push(s.issued);
+        break;
+      case 'next':
+        if(s.waiting.length){ s.current = s.waiting.shift(); s.served.push(s.current); }
+        break;
+      case 'skip':
+        if(s.waiting.length){ s.skipped.push(s.waiting.shift()); }
+        break;
+      case 'reset':
+        s.current = 0; s.issued = 0; s.waiting = []; s.served = []; s.skipped = [];
+        break;
+      case 'seed':
+        if(typeof e.current === 'number'){
+          s.current = e.current;
+          s.issued = Number(e.issued) || e.current;
+          s.waiting = Array.isArray(e.waiting) ? e.waiting.slice() : [];
+          s.served = []; s.skipped = [];
+        }
+        break;
+    }
+  }
+  return s;
+}
+
+function apply(e){
+  if(!e || e.event !== 'message' || !e.message) return false;
+  if(e.id && seen.has(e.id)) return false;
+  if(e.id) seen.add(e.id);
+  try{
+    const data = JSON.parse(e.message);
+    events.push(data);
+    state = reduce(events);
+    return true;
+  }catch(_){ return false; }
+}
+
+/* ═════════ النشر في القناة ═════════ */
+async function publish(obj){
+  const r = await fetch(`${HUB}/${TOPIC}`, {
+    method:'POST',
+    headers:{'Content-Type':'text/plain'},
+    body: JSON.stringify(obj)
+  });
+  if(!r.ok) throw new Error('publish');
+  return r.json();
+}
+
+/* ═════════ عمليات المريض ═════════ */
+async function takeNumber(){
+  await publish({ t:'take', at:Date.now() });
+  // الرقم اللي هاخده = اللي هيطلع من الحدث
+  const s = reduce([...events, { t:'take' }]);
+  const mine = s.issued;
+  myNumber = mine;
+  localStorage.setItem(MY_KEY, String(mine));
+  await pull();
+  toast(`رقمك ${ar(mine)} — خليه معاك`);
+}
+
+/* ═════════ عمليات الدكتور ═════════ */
+async function doctorNext(){
+  if(!state.waiting.length){ toast('مفيش حد مستني'); return; }
+  const n = state.waiting[0];
+  await publish({ t:'next', at:Date.now() });
+  toast(`الدور دلوقتي ${ar(n)}`);
+  await pull();
+}
+async function doctorSkip(){
+  if(!state.waiting.length){ toast('مفيش حد مستني'); return; }
+  const n = state.waiting[0];
+  await publish({ t:'skip', at:Date.now() });
+  toast(`الرقم ${ar(n)} اتخطّى`);
+  await pull();
+}
+async function doctorSet(){
+  const v = prompt('الرقم اللي الدكتور واقف عنده دلوقتي:', String(state.current));
+  if(v === null) return;
+  const n = Number(v);
+  if(!Number.isFinite(n) || n < 0){ toast('رقم غير صحيح'); return; }
+  await publish({ t:'set', n, at:Date.now() });
+  await pull();
+}
+async function doctorReset(){
+  if(!confirm('تصفير دور اليوم؟ الأرقام هتبدأ من ١ من جديد.')) return;
+  await publish({ t:'reset', at:Date.now() });
+  localStorage.removeItem(MY_KEY); myNumber = null;
+  toast('تم تصفير اليوم');
+  await pull();
+}
+
+/* ═════════ قراءة كل الأحداث ═════════ */
+async function pull(){
+  try{
+    const r = await fetch(`${HUB}/${TOPIC}/json?poll=1&since=all`, {cache:'no-store'});
+    if(!r.ok) throw new Error('poll');
+    const text = await r.text();
+    let changed = false;
+    for(const line of text.split('\n')){
+      const l = line.trim();
+      if(!l) continue;
+      try{ if(apply(JSON.parse(l))) changed = true; }catch(_){}
+    }
+    connected = true;
+    if(changed || !events.length) render(); else paintLive();
+  }catch(e){
+    connected = false;
+    paintLive();
+  }
+}
+
+/* ═════════ بث مباشر ═════════ */
+function listen(){
+  try{
+    const es = new EventSource(`${HUB}/${TOPIC}/sse?since=all`);
+    es.onopen = () => { connected = true; paintLive(); };
+    es.onmessage = ev => {
+      try{
+        if(apply(JSON.parse(ev.data))) render();
+      }catch(_){}
+    };
+    es.onerror = () => { connected = false; paintLive(); es.close(); setTimeout(listen, 5000); };
+  }catch(_){}
+}
+
+/* ═════════ واجهة ═════════ */
+function toast(msg){
+  $('toastText').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> $('toast').classList.remove('show'), 2600);
+}
+
+function paintLive(){
+  const dot = $('liveDot'), txt = $('liveText');
+  if(!dot) return;
+  dot.classList.toggle('off', !connected);
+  txt.textContent = connected ? 'متصل' : 'بيحاول يتصل';
+}
+
+function header(){
+  return `<div class="brand">
+    <div class="logo">YN</div>
+    <div class="txt">
+      <div class="clinic">${isDoctor ? 'شاشة الدكتور' : 'عيادة النور'}</div>
+      <div class="sub">${isDoctor ? 'دوس «التالي» لما تخلص مريض' : 'دور من غير ورق'}</div>
+    </div>
+    <div class="live"><span class="dot ${connected ? '' : 'off'}" id="liveDot"></span><span id="liveText">${connected ? 'متصل' : 'بيحاول يتصل'}</span></div>
+  </div>`;
+}
+
+function renderPatient(){
+  const s = state;
+  const current = s.current;
+  const list = s.waiting;
+  const mine = myNumber;
+  const inQueue = mine !== null && list.includes(mine);
+  const ahead = mine !== null ? Math.max(0, mine - current) : 0;
+
+  const ticketCard = mine === null ? `
+    <div class="card">
+      <p class="label">خد رقمك من هنا</p>
+      <p class="hint" style="margin-bottom:14px">خد رقمك من البيت، وتابع الدور على موبايلك. مفيش ورق ومفيش زحمة على الاستقبال.</p>
+      <button class="btn primary" id="takeBtn">خد رقم</button>
+    </div>` : `
+    <div class="card">
+      <div class="ticket">
+        <div class="num">${ar(mine)}</div>
+        <div class="side">
+          <span class="label" style="margin:0">رقمك</span>
+          <span class="pill ${inQueue ? '' : 'grey'}">${inQueue ? 'مستني دورك' : 'خلص دورك'}</span>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:12px">${inQueue
+        ? (ahead > 0 ? `قدامك ${ar(ahead)} ${ahead === 1 ? 'شخص' : 'أشخاص'} — حوالي ${ar(ahead * MIN_PER_PATIENT)} دقيقة` : 'أنت اللي بعد كده، استعد.')
+        : 'شكرًا لانتظارك. محتاج رقم جديد؟'}</p>
+      ${inQueue ? '' : '<button class="btn ghost small" id="takeBtn" style="margin-top:12px">خد رقم جديد</button>'}
+    </div>`;
+
+  const aheadShown = mine === null ? list.length : ahead;
+
+  return `
+  ${header()}
+  ${ticketCard}
+
+  <div class="card dark">
+    <div class="current">
+      <div>
+        <p class="label">الدور الحالي</p>
+        <div class="num">${ar(current)}</div>
+      </div>
+      <div class="side">
+        <p class="label" style="margin:0 0 4px">قدامك</p>
+        <div class="v">${ar(aheadShown)} <span>${aheadShown === 1 ? 'شخص' : 'أشخاص'}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">${ar(list.length)}</div><div class="k">مستنيين دلوقتي</div></div>
+    <div class="stat"><div class="v">${ar(MIN_PER_PATIENT)} <span>دقيقة</span></div><div class="k">متوسط وقت المريض</div></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <p class="label">الأرقام اللي مستنية</p>
+      <span class="pill grey">${ar(list.length)} في الانتظار</span>
+    </div>
+    ${list.length
+      ? `<ul class="queue">${list.slice(0,24).map(n => `<li class="${n === list[0] ? 'next' : ''}">${ar(n)}</li>`).join('')}${list.length > 24 ? '<li>…</li>' : ''}</ul>`
+      : '<p class="empty">مفيش حد مستني. الدور فاضي.</p>'}
+  </div>
+
+  <footer>
+    <span class="mark">يلا نكود · حلقة ٨</span>
+    <a href="?role=doctor">شاشة الدكتور</a>
+  </footer>`;
+}
+
+function renderDoctor(){
+  const s = state;
+  const list = s.waiting;
+
+  return `
+  ${header()}
+  <div class="card dark doctor">
+    <p class="cap">الدور الحالي</p>
+    <div class="big">${ar(s.current)}</div>
+    <p class="cap">${list.length ? `اللي بعده ${ar(list[0])} · ${ar(list.length)} في الانتظار` : 'مفيش حد مستني'}</p>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="nextBtn" ${list.length ? '' : 'disabled'}>التالي${list.length ? ' · نادى ' + ar(list[0]) : ''}</button>
+    <div class="two">
+      <button class="btn ghost" id="skipBtn" ${list.length ? '' : 'disabled'}>مريض مش موجود</button>
+      <button class="btn ghost" id="setBtn">عدّل الرقم</button>
+    </div>
+    <button class="btn navy small" id="resetBtn">تصفير اليوم</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">${ar(list.length)}</div><div class="k">في الانتظار</div></div>
+    <div class="stat"><div class="v">${ar(s.served.length)}</div><div class="k">خلصوا النهارده</div></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <p class="label">الطابور</p>
+      <span class="pill grey">${ar(list.length)} مستني</span>
+    </div>
+    ${list.length
+      ? `<ul class="queue">${list.slice(0,30).map(n => `<li class="${n === list[0] ? 'next' : ''}">${ar(n)}</li>`).join('')}${list.length > 30 ? '<li>…</li>' : ''}</ul>`
+      : '<p class="empty">مفيش حد مستني. الدور فاضي.</p>'}
+  </div>
+
+  <footer>
+    <span class="mark">يلا نكود · حلقة ٨</span>
+    <a href="./">شاشة المريض</a>
+  </footer>`;
+}
+
+function render(){
+  const app = $('app');
+  app.innerHTML = isDoctor ? renderDoctor() : renderPatient();
+  app.className = 'app' + (isDoctor ? ' is-doctor' : '');
+
+  const guard = fn => () => { fn().catch(() => toast('مش قادر أوصل للسيرفر، جرّب تاني')); };
+
+  if(isDoctor){
+    $('nextBtn').onclick  = guard(doctorNext);
+    $('skipBtn').onclick  = guard(doctorSkip);
+    $('setBtn').onclick   = guard(doctorSet);
+    $('resetBtn').onclick = guard(doctorReset);
+  }else{
+    const b = $('takeBtn');
+    if(b) b.onclick = guard(async () => { b.disabled = true; await takeNumber(); });
+  }
+}
+
+/* ═════════ البداية ═════════ */
+render();
+pull().then(() => { render(); listen(); });
+setInterval(pull, 15000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) pull(); });
+</script>
+</body>
+</html>
